@@ -1,6 +1,6 @@
 # 01 — Business process (As-Is / To-Be)
 
-redirect-manager คือสมุดจดกฎ redirect (path, ปลายทาง, สถานะ 301/302/307) พร้อมตัวทดสอบ path แบบตรงตัว และปุ่มสร้าง short path `/s/<code>` เก็บใน `localStorage` ของ browser ผู้ใช้คือผู้เยี่ยมชม portfolio หรือผู้ร่างกฎก่อนเขียน config จริง ไม่มีอะไร redirect จริง
+redirect-manager คือสมุดจดกฎ redirect (path, ปลายทาง, สถานะ 301/302/307) พร้อมตัวทดสอบ path แบบตรงตัว และปุ่มสร้าง short path `/s/<code>` เก็บใน `localStorage` ของ browser ผู้ใช้คือผู้เยี่ยมชม portfolio หรือผู้ร่างกฎก่อนเขียน config จริง ไม่มีอะไรนำกฎที่ผู้ใช้สร้างหรือ short path ไปใช้กับคำขอจริง (มีเพียง `/more-projects` ที่ redirect ไป `https://bookchaowalit.com/` ตาม `next.config.ts`)
 
 Last reviewed: 2026-11-28 · commit `b420dfd`
 
@@ -9,16 +9,18 @@ Last reviewed: 2026-11-28 · commit `b420dfd`
 ```mermaid
 flowchart LR
   V["Visitor opens the site"] --> RD{"read localStorage redirect-manager-v1"}
-  RD -->|"missing, corrupt or blocked"| ST["2 starter rules"]
+  RD -->|"missing or corrupt"| ST["2 starter rules"]
+  RD -->|"read blocked"| MEMO["2 starter rules, edits kept in memory only"] --> ACT
   RD -->|"valid"| STACK["saved rule stack"]
   ST --> ACT["add, check path, generate short path, remove"]
   STACK --> ACT
-  ACT -->|"add: empty field, no leading slash, from equals to, duplicate from"| REF["error shown, stack unchanged"]
+  ACT -->|"add: no leading slash, from equals to, duplicate from (Add button is disabled while From or To is empty)"| REF["error shown, stack unchanged"]
   ACT -->|"add ok"| SAVE["write rules to localStorage"]
+  SAVE -->|"write throws, e.g. storage full"| KEEP["change shown this page only, lost on reload"]
   ACT -->|"Generate short path"| GEN["free /s/ + 6 chars, up to 20 draws, fills FROM field only"]
   ACT -->|"check path, exact match"| CHK["matching rule or No route found"]
-  ACT -->|"remove"| UNDO["Undo for a few seconds, then write"]
-  UNDO --> SAVE
+  ACT -->|"remove: saved at once"| SAVE
+  SAVE -.->|"after remove"| UNDO["Undo toast closes after 6 s; Undo writes the rules back"]
   AG["Caller POST /api/mcp"] --> MCP["JSON-RPC: get_starter_rules, test_path on starter rules or rules sent by caller"]
   MCP -->|"invalid rules -32602, unknown tool or method"| ERR["JSON-RPC error"]
   ERRS["Browser or server error"] --> SEN["Sentry, errors only, only when NEXT_PUBLIC_SENTRY_DSN is set"]
@@ -28,7 +30,7 @@ flowchart LR
 
 Sources: `lib/redirects.ts`, `lib/local-store.ts`, `app/api/mcp/route.ts`, `lib/sentry.ts`, `next.config.ts`, `.github/workflows/ci.yml`, `README.md`, `PRODUCT.md`
 
-ข้อเท็จจริงจากโค้ด: ไม่มีส่วนใดเขียน config redirect จริง (ไม่มี server, CDN หรือ `_redirects`); เมื่อสุ่ม short path ชนกันครบ 20 ครั้ง `generateShortPath` คืน null (พฤติกรรมบน UI ในกรณีนี้ [ต้องยืนยัน]); MCP ไม่มี tool สร้าง short path
+ข้อเท็จจริงจากโค้ด: ไม่มีส่วนใดเขียน config redirect จริง (ไม่มี server, CDN หรือ `_redirects`); เมื่อสุ่ม short path ชนกันครบ 20 ครั้ง `generateShortPath` คืน null และ UI แสดง `Could not find a free short path; try again.` โดยไม่เปลี่ยนช่อง From; MCP ไม่มี tool สร้าง short path
 
 ## To-Be (PRODUCT.md §Live URL and deploy state)
 
