@@ -25,7 +25,7 @@ flowchart LR
   MCP -->|"invalid rules -32602, unknown tool or method"| ERR["JSON-RPC error"]
   ERRS["Browser or server error"] --> SEN["Sentry, errors only, only when NEXT_PUBLIC_SENTRY_DSN is set"]
   DEV["Push to main"] --> CI["CI: shared ci-node + security workflows"]
-  DEV --> OWN["Vercel Git link deploys every push to main (verified 2026-11-28; not gated by CI)"] --> LIVE["Live site: production = main HEAD 9ffdd20"]
+  DEV --> OWN["Vercel Git link builds every push to main, production updates when the build succeeds (verified 2026-11-28; not gated by CI)"] --> LIVE["Live site: production = main HEAD 9ffdd20"]
 ```
 
 Sources: `lib/redirects.ts`, `lib/local-store.ts`, `app/api/mcp/route.ts`, `lib/sentry.ts`, `next.config.ts`, `.github/workflows/ci.yml`, `README.md`, `PRODUCT.md`
