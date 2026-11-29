@@ -5,7 +5,7 @@ exact-match "check a path" box, a "Generate short path" button (a free `/s/<code
 URL shortener) and a removable rule stack. Rules are kept in this browser's `localStorage`. Nothing
 is published and nothing redirects.
 
-Live: https://redirect-manager.bookchaowalit.com (deployed by Vercel CLI; it can lag `main`, see `PRODUCT.md`).
+Live: https://redirect-manager.bookchaowalit.com (Vercel Git deploy: a push to `main` starts a deploy; see `PRODUCT.md`).
 
 ## What it does not do
 
